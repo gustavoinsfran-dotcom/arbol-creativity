@@ -57,10 +57,15 @@ form .boton{margin:auto 0 0}
 @keyframes cae{from{transform:translateY(-240px) rotate(-14deg)}}
 @media(prefers-reduced-motion:reduce){.regalo{animation:none}}
 @media(min-width:820px){
- body{background:#1a1136 url(fondo.jpg) left center/cover fixed}
+ body{background:#1a1136 url(fondo.jpg) left 15%/cover fixed}
  main{width:430px;min-height:0;height:min(790px,calc(100vh - 32px));margin:max(16px,calc(50vh - 395px)) 9vw 16px auto;background:#FCFBFE;border-radius:30px;overflow:hidden;box-shadow:0 30px 90px rgba(0,0,0,.5)}
  .cab{background:var(--lila);padding:26px 24px 22px}.cab::before{display:none}
  form,.fin{padding:20px 24px 24px;overflow-y:auto}
+}
+@media(min-width:820px) and (max-height:800px){
+ .cab{padding:18px 24px 16px}h1{font-size:25px}
+ form{padding:14px 24px 18px}form>*,fieldset{margin-bottom:12px}
+ .tipos span{min-height:48px}textarea{height:78px}.boton{min-height:50px}legend,.lab{margin-bottom:5px}.cajas span{width:44px;height:44px}
 }
 </style>
 </head>
