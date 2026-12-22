@@ -92,7 +92,7 @@ form .boton{margin:auto 0 0}
 {
 const $=id=>document.getElementById(id);
 const CAJAS=[['Violeta','#A2369B','#F2D825'],['Azul','#3F5DBE','#F69D22'],['Verde','#299B37','#F2D825'],['Naranja','#F69D22','#8E2F88'],['Amarillo','#F2D825','#334C9C']];
-const TIPOS={deseo:['Un deseo','Mi deseo para 2027','Que el año que viene…'],gracias:['Un gracias','Quiero agradecer','Gracias por…'],reco:['Te recomiendo','Te recomiendo','Una canción, una serie, una receta…']};
+const TIPOS={deseo:['Un deseo','Mi deseo para 2027','Que el año que viene…'],gracias:['Un gracias','Quiero agradecer','Gracias por…'],reco:['Un mensaje','Mi mensaje para todos','Lo que quieras compartir…']};
 const otroId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 let tipo='deseo',caja=Math.floor(Math.random()*5),id=otroId();
 $('tipos').innerHTML=Object.keys(TIPOS).map(k=>`<label><input type="radio" name="tipo" id="t-${k}" value="${k}"><span>${TIPOS[k][0]}</span></label>`).join('');
