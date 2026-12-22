@@ -74,7 +74,7 @@ form .boton{margin:auto 0 0}
  <header class="cab"><h1>Dejá tu regalo en el árbol</h1><p>Es para todo el grupo y se lee en la pantalla del comedor.</p></header>
  <form id="f" novalidate>
   <fieldset><legend>¿Qué querés regalar?</legend><div class="tipos" id="tipos"></div></fieldset>
-  <div><label class="lab" for="msg"><span id="preg"></span><i id="resta"></i></label><textarea id="msg" maxlength="120" aria-describedby="err"></textarea><p class="err" id="err" role="alert" hidden></p></div>
+  <div><label class="lab" for="msg"><span id="preg"></span></label><textarea id="msg" aria-describedby="err"></textarea><p class="err" id="err" role="alert" hidden></p></div>
   <div><label class="lab" for="firma"><span>Tu firma</span><i>si querés</i></label><input class="txt" id="firma" maxlength="28" autocomplete="off" placeholder="Nombre, apodo o sector"></div>
   <fieldset><legend>Elegí la caja</legend><div class="cajas" id="cajas"></div></fieldset>
   <div class="web" aria-hidden="true"><input id="web" tabindex="-1" autocomplete="off"></div>
@@ -97,7 +97,7 @@ const otroId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
 let tipo='deseo',caja=Math.floor(Math.random()*5),id=otroId();
 $('tipos').innerHTML=Object.keys(TIPOS).map(k=>`<label><input type="radio" name="tipo" id="t-${k}" value="${k}"><span>${TIPOS[k][0]}</span></label>`).join('');
 $('cajas').innerHTML=CAJAS.map((v,i)=>`<label><input type="radio" name="caja" id="c-${i}" value="${i}" aria-label="${v[0]}"><span style="--c:${v[1]};--r:${v[2]}"></span></label>`).join('');
-const pinta=()=>{$('t-'+tipo).checked=true;$('c-'+caja).checked=true;$('preg').textContent=TIPOS[tipo][1];$('msg').placeholder=TIPOS[tipo][2];$('resta').textContent=120-$('msg').value.length};
+const pinta=()=>{$('t-'+tipo).checked=true;$('c-'+caja).checked=true;$('preg').textContent=TIPOS[tipo][1];$('msg').placeholder=TIPOS[tipo][2]};
 const error=t=>{$('err').textContent=t;$('err').hidden=!t};
 $('f').addEventListener('input',e=>{if(e.target.name==='tipo')tipo=e.target.value;if(e.target.name==='caja')caja=+e.target.value;error('');pinta()});
 const libre=()=>{$('enviar').disabled=false;$('enviar').textContent='Dejar mi regalo'};
@@ -106,6 +106,7 @@ $('f').addEventListener('submit',e=>{e.preventDefault();
  if(!msg){error('Escribí una frase para poder dejarlo.');$('msg').focus();return}
  $('enviar').disabled=true;$('enviar').textContent='Dejando tu regalo…';
  fetch(ARBOL.datos,{method:'POST',body:JSON.stringify({id,tipo,msg,firma:$('firma').value,caja,web:$('web').value})}).then(r=>r.json()).then(j=>{
+  if(j.largo){libre();error('El mensaje es demasiado largo para la pantalla. Acortalo un poco y probá de nuevo.');return}
   if(!j.ok)throw 0;
   $('regalo').style.setProperty('--c',CAJAS[caja][1]);$('regalo').style.setProperty('--r',CAJAS[caja][2]);
   const rev=j.estado==='A revisar';

@@ -602,8 +602,24 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
       g.fill();
     };
     const F = "Poppins, system-ui, sans-serif";
-    const frente = (d) => lienzo(CW, CH, (g) => {
-      const k = CAJAS[d.caja];
+    const maqueta = (d) => {
+      let r;
+      lienzo(8, 8, (g) => {
+        let s = 128, L;
+        for (; ; s -= 4) {
+          g.font = `700 ${s}px ${F}`;
+          g.letterSpacing = "-2px";
+          L = partir(g, d.msg, CW - 168);
+          if (L.length * s * 1.13 < 560 || s <= 64) break;
+        }
+        const n2 = Math.floor(560 / (s * 1.13)), c = Math.ceil(L.length / n2), q2 = Math.ceil(L.length / c), caras = [];
+        for (let i = 0; i < L.length; i += q2) caras.push(L.slice(i, i + q2));
+        r = { s, caras, tiempos: caras.map((c2) => Math.max(6, 3.2 + c2.join(" ").length * 0.06)) };
+      });
+      return r;
+    };
+    const frente = (d, mq, p) => lienzo(CW, CH, (g) => {
+      const k = CAJAS[d.caja], s = mq.s, L = mq.caras[p];
       g.beginPath();
       g.roundRect(0, 0, CW, CH, 64);
       g.clip();
@@ -628,13 +644,14 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
         g.fillStyle = "#fff";
         g.fillText("Ejemplo", CW - 84 - w - 28, 79);
       }
-      let s = 128, L;
-      for (; ; s -= 4) {
-        g.font = `700 ${s}px ${F}`;
-        g.letterSpacing = "-2px";
-        L = partir(g, d.msg, CW - 168);
-        if (L.length * s * 1.13 < 560 || s < 60) break;
+      if (mq.caras.length > 1) {
+        g.font = "600 44px " + F;
+        g.textAlign = "right";
+        g.fillText(p + 1 + " de " + mq.caras.length, CW - (d.propio ? 84 : 300), 79);
+        g.textAlign = "left";
       }
+      g.font = `700 ${s}px ${F}`;
+      g.letterSpacing = "-2px";
       g.fillStyle = "#2B2340";
       const h = s * 1.13, y = 200 + (560 - L.length * h) / 2 + h / 2;
       L.forEach((l, i) => g.fillText(l, 84, y + i * h));
@@ -747,6 +764,12 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
       }
       cuenta();
     };
+    const cara = (f) => {
+      mF.map && mF.map.dispose();
+      mF.map = frente(f.g.d, f.mq, f.p);
+      mF.map.anisotropy = R.capabilities.getMaxAnisotropy();
+      mF.needsUpdate = true;
+    };
     const a1 = new V(), a2 = new V(), qa = new THREE.Quaternion(), ob = new THREE.Object3D();
     const paso = (dt) => {
       T += dt;
@@ -812,11 +835,9 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
             }
           }
           if (g) {
-            mF.map && mF.map.dispose();
-            mF.map = frente(g.d);
-            mF.map.anisotropy = R.capabilities.getMaxAnisotropy();
-            mF.needsUpdate = true;
-            foc = { g, t: 0, leer: 5.5 + g.d.msg.length * 0.055, pop: false };
+            const mq = maqueta(g.d);
+            foc = { g, t: 0, mq, p: 0, leer: mq.tiempos.reduce((a, b) => a + b, 0), pop: false };
+            cara(foc);
           }
         }
       }
@@ -849,7 +870,17 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
         enPantalla(cx, mix(py, vert ? 0.42 : 0.09, s), DC, tarjeta.position);
         tarjeta.scale.setScalar(Math.max(1e-3, ancho * mix(0.06, 1, s)));
         const quieta = sm((t - ini - 0.9) / 1);
-        tarjeta.rotation.set(quieta * Math.sin(t * 0.8) * 0.035, (1 - s) * (t < fin ? -TAU * 1 : Math.PI) + quieta * Math.sin(t * 0.62) * 0.16, (1 - s) * 0.15);
+        let vuelta2 = 0, b = ini + 1;
+        for (let i = 0; i < f.p + 1 && i < f.mq.caras.length - 1; i++) {
+          b += f.mq.tiempos[i];
+          vuelta2 += TAU * sm((t - b + 0.6) / 1.2);
+          if (i === f.p && t >= b) {
+            f.p++;
+            cara(f);
+            break;
+          }
+        }
+        tarjeta.rotation.set(quieta * Math.sin(t * 0.8) * 0.035, (1 - s) * (t < fin ? -TAU * 1 : Math.PI) + quieta * Math.sin(t * 0.62) * 0.16 + vuelta2, (1 - s) * 0.15);
         aura.position.copy(tarjeta.position);
         aura.position.z -= 0.6;
         aura.scale.set(ancho * 3.4, ancho * 2.6, 1);
