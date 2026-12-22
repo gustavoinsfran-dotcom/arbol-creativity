@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>El árbol de Creativity</title>
-<script>var VERSION='1222155141';if(window.fetch&&window.URLSearchParams)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var q=new URLSearchParams(location.search);if(/^\d+$/.test(v)&&v!==VERSION&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q)}}).catch(function(){});</script>
+<script>var VERSION='1222155437';if(window.fetch&&window.URLSearchParams)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var q=new URLSearchParams(location.search);if(/^\d+$/.test(v)&&v!==VERSION&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q)}}).catch(function(){});</script>
 <meta name="robots" content="noindex">
 <meta property="og:title" content="El árbol de Creativity">
 <meta property="og:description" content="Dejá un regalo para todo el grupo">
@@ -375,7 +375,7 @@ button {
 <nav class="acciones"><a href="./">Dejar mi regalo</a><button id="otro" hidden>Siguiente regalo</button></nav>
 <div class="invita"><div class="qr" id="qr"></div><div><b>Dejá tu regalo</b><span>Un deseo, un gracias o un mensaje para todos</span></div></div>
 
-<div class="demo"><button id="full">Pantalla completa</button></div>
+<div class="demo"><button class="prin" id="sig" hidden>Siguiente regalo</button><button id="full">Pantalla completa</button></div>
 <div id="nogl" hidden><p>Este navegador no puede mostrar el árbol en 3D.<br>Probá con Chrome o Edge actualizados.</p></div>
 
 <script src="three.min.js"></script>
@@ -836,6 +836,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
       $("vacio").classList.toggle("off", n2 > 0);
       $("cuenta").textContent = n2 ? n2 === 1 ? "1 regalo" : n2 + " regalos" : "Todavía sin regalos";
       $("otro").hidden = n2 < 2;
+      botones();
     };
     const ponerMalla = (g) => {
       g.m = hacer(g.d);
@@ -1137,9 +1138,17 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
     };
     vela();
     document.addEventListener("visibilitychange", vela);
-    if (/[?&]ver\b/.test(location.search)) {
+    if (/[?&]ver\b/.test(location.search) || /iphone|android.*mobile/i.test(navigator.userAgent)) {
       document.body.classList.add("ver");
     }
+    const TELE = /tv|tizen|web0s|webos|vidaa|bravia|crkey|netcast|viera|roku|aft[a-z]/i.test(navigator.userAgent);
+    const esTele = () => TELE || !!(document.fullscreenElement || document.webkitFullscreenElement) || matchMedia("(display-mode:fullscreen)").matches;
+    const botones = () => {
+      $("sig").hidden = todos.length < 2 || esTele();
+    };
+    window.esTele = esTele;
+    document.addEventListener("fullscreenchange", botones);
+    addEventListener("resize", botones);
     const siguiente = () => {
       if (todos.length < 2 || prisa > 1) return;
       prisa = 5;
@@ -1148,7 +1157,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
         foc.t = Math.max(foc.t, 3.1 + foc.leer);
       }
     };
-    $("otro").onclick = siguiente;
+    $("otro").onclick = $("sig").onclick = siguiente;
     const listo = () => {
       consulta();
       if (window.__manual) {
@@ -1177,7 +1186,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
   const mueve = () => {
     document.body.classList.remove("quieto");
     clearTimeout(q);
-    q = setTimeout(() => document.body.classList.add("quieto"), 5e3);
+    q = setTimeout(() => document.body.classList.add("quieto"), window.esTele && !window.esTele() ? 6e4 : 5e3);
   };
   addEventListener("pointermove", mueve);
   addEventListener("pointerdown", mueve);
