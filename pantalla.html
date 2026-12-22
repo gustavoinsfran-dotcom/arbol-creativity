@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>El árbol de Creativity</title>
+<script>var VERSION='1222133251';if(window.fetch&&window.URLSearchParams)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var q=new URLSearchParams(location.search);if(/^\d+$/.test(v)&&v!==VERSION&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q)}}).catch(function(){});</script>
 <meta name="robots" content="noindex">
 <meta property="og:title" content="El árbol de Creativity">
 <meta property="og:description" content="Dejá un regalo para todo el grupo">
@@ -1058,7 +1059,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
     };
     {
       const q2 = qrcode(0, "M");
-      q2.addData(ARBOL.link);
+      q2.addData(ARBOL.link + "?v=" + VERSION);
       q2.make();
       $("qr").innerHTML = q2.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
     }
