@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>El árbol de Creativity</title>
-<script>var VERSION='1222133251';if(window.fetch&&window.URLSearchParams)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var q=new URLSearchParams(location.search);if(/^\d+$/.test(v)&&v!==VERSION&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q)}}).catch(function(){});</script>
+<script>var VERSION='1222135005';if(window.fetch&&window.URLSearchParams)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var q=new URLSearchParams(location.search);if(/^\d+$/.test(v)&&v!==VERSION&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q)}}).catch(function(){});</script>
 <meta name="robots" content="noindex">
 <meta property="og:title" content="El árbol de Creativity">
 <meta property="og:description" content="Dejá un regalo para todo el grupo">
@@ -615,20 +615,67 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
     };
     const gCuerpo = caja3(0.9, 0.66, 0.07), gTapa = caja3(1, 0.2, 0.07), gCi1 = new THREE.BoxGeometry(0.2, 0.665, 0.985), gCi2 = new THREE.BoxGeometry(0.985, 0.665, 0.2), gCt1 = new THREE.BoxGeometry(0.2, 0.222, 1.085), gCt2 = new THREE.BoxGeometry(1.085, 0.222, 0.2);
     const mats = CAJAS.map((k) => ({ c: mat(k.c), r: mat(k.r, { roughness: 0.22 }) }));
-    const hacer = (i) => {
-      const g = new THREE.Group(), { c, r } = mats[i], m = (ge, ma, y = 0) => {
+    const corteP = (P, f) => {
+      const o = [];
+      P.forEach((p, i) => {
+        const q2 = P[(i + 1) % P.length], a = f(p), b = f(q2);
+        if (a >= 0) o.push(p);
+        if (a >= 0 !== b >= 0) {
+          const k = a / (a - b);
+          o.push([p[0] + (q2[0] - p[0]) * k, p[1] + (q2[1] - p[1]) * k]);
+        }
+      });
+      return o;
+    };
+    const placa = (P, prof, bi) => {
+      const s = new THREE.Shape();
+      P.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
+      const g = new THREE.ExtrudeGeometry(s, { depth: prof - 2 * bi, bevelEnabled: bi > 0, bevelSize: bi, bevelThickness: bi, bevelSegments: 2 });
+      g.translate(0, 0, bi - prof / 2);
+      return g;
+    };
+    const parada = (P, y0, cy) => {
+      const inf = (q2) => y0 - 0.015 - q2[1], sup = (q2) => q2[1] - y0 - 0.015, mov = (L, dy) => L.map((q2) => [q2[0], q2[1] - dy]), gr = (L, e) => L.map((q2) => [q2[0] * e, cy + (q2[1] - cy) * e]);
+      const pieza = (f, dy, e, pr2) => {
+        const B = gr(P, e), C = gr(P, e + 0.075);
+        return {
+          c: placa(mov(corteP(B, f), dy), pr2, 0.03),
+          r: [placa(mov(corteP(C, f), dy), 0.2, 0), placa(mov(corteP(corteP(corteP(C, f), (q2) => 0.1 - q2[0]), (q2) => q2[0] + 0.1), dy), pr2 + 0.05, 0)]
+        };
+      };
+      const alto = Math.max(...corteP(corteP(gr(P, 1.12), (q2) => 0.02 - q2[0]), (q2) => q2[0] + 0.02).map((q2) => q2[1]));
+      return { y: y0, b: pieza(inf, 0, 1, 0.62), t: pieza(sup, y0, 1.05, 0.7), mono: alto - y0 - 0.21 };
+    };
+    const puntosDe = (n2, f) => Array.from({ length: n2 }, (_, i) => f(i / n2 * TAU, i));
+    const FORMAS = [
+      { y: 0.66, b: { c: gCuerpo, r: [gCi1, gCi2], ry: 0.333 }, t: { c: gTapa, r: [gCt1, gCt2], ry: 0.101 }, mono: 0 },
+      { y: 0.66, b: { c: new THREE.CylinderGeometry(0.465, 0.465, 0.66, 40).translate(0, 0.33, 0), r: [gCi1, gCi2], ry: 0.333 }, t: { c: new THREE.CylinderGeometry(0.52, 0.52, 0.2, 40).translate(0, 0.1, 0), r: [gCt1, gCt2], ry: 0.101 }, mono: 0 },
+      parada(puntosDe(56, (a) => [0.6 * Math.sin(a) ** 3, 0.6 + (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) * 0.036]), 0.62, 0.55),
+      parada(puntosDe(10, (a, i) => {
+        const r = i % 2 ? 0.36 : 0.68;
+        return [Math.sin(a) * r, 0.58 + Math.cos(a) * r];
+      }), 0.56, 0.58),
+      parada(Array.from({ length: 33 }, (_, i) => [Math.cos(i / 32 * Math.PI) * 0.62, 0.035 + Math.sin(i / 32 * Math.PI) * 0.84]), 0.42, 0.35)
+    ];
+    const hacer = (d) => {
+      const g = new THREE.Group(), { c, r } = mats[d.caja], f = FORMAS[d.forma] || FORMAS[0], m = (ge, ma, y = 0) => {
         const x = new THREE.Mesh(ge, ma);
         x.position.y = y;
         return x;
       };
-      g.add(m(gCuerpo, c), m(gCi1, r, 0.333), m(gCi2, r, 0.333));
+      const arma = (o, p) => {
+        o.add(m(p.c, c));
+        p.r.forEach((q2) => o.add(m(q2, r, p.ry || 0)));
+      };
+      arma(g, f.b);
       const t = new THREE.Group();
-      t.position.y = 0.66;
-      t.add(m(gTapa, c), m(gCt1, r, 0.101), m(gCt2, r, 0.101));
+      t.position.y = f.y;
+      arma(t, f.t);
       for (let j = 0; j < 4; j++) {
         const b = new THREE.Mesh(petaloG, r);
         b.scale.set(0.27, 0.27, 0.5);
         const q2 = new THREE.Group();
+        q2.position.y = f.mono;
         q2.rotation.y = j * Math.PI / 2 + Math.PI / 4;
         b.position.set(0.2, 0.33, 0);
         b.rotation.z = 2.25;
@@ -636,9 +683,9 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
         t.add(q2);
       }
       const luz = spr(halo, "#ffe7a8", 2.6, 0);
-      luz.position.y = 0.75;
+      luz.position.y = f.y + 0.09;
       g.add(t, luz);
-      g.userData = { t, luz };
+      g.userData = { t, luz, y: f.y, frente: d.forma > 1 };
       return g;
     };
     const CW = 1500, CH = 940;
@@ -779,6 +826,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
         i -= a.n;
       }
     };
+    const rumbo = (g) => g.m.userData.frente ? Math.sin(g.giro + T * 0.45) * 0.6 : g.giro + T * 0.25;
     const posRing = (g, o) => {
       const an = g.l.k + T * g.l.a.v * (calmo ? 0.3 : 1);
       return o.set(Math.sin(an) * g.l.a.r, 0, Math.cos(an) * g.l.a.r);
@@ -790,7 +838,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
       $("otro").hidden = n2 < 2;
     };
     const ponerMalla = (g) => {
-      g.m = hacer(g.d.caja);
+      g.m = hacer(g.d);
       g.som = plano(sombraT, 1.9, 0);
       g.som.position.y = 0.015;
       scene.add(g.m, g.som);
@@ -889,7 +937,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
           }
         }
         g.m.position.set(a1.x, y, a1.z);
-        g.m.rotation.set(0, g.giro + T * 0.25 + (g.cae ? t * 3 : 0) * 0, 0);
+        g.m.rotation.set(0, rumbo(g), 0);
         g.m.scale.setScalar(g.s);
         g.som.position.set(a1.x, 0.015, a1.z);
         g.som.material.opacity = 0.85 * cl(1 - y / 5);
@@ -922,14 +970,15 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
         enPantalla(cx, py, 9, a2).applyMatrix4(cam.matrixWorld);
         g.m.position.lerpVectors(a1, a2, k);
         g.m.position.y += Math.sin(k * Math.PI) * 1.6 + k * Math.sin(t * 1.6) * 0.05;
-        g.m.rotation.set(k * 0.1, g.giro + T * 0.25 + sm(t / 1.9) * TAU + k * Math.sin(t * 0.5) * 0.3, 0);
+        g.m.rotation.set(k * 0.1, rumbo(g) * (g.m.userData.frente ? 1 - k * 0.7 : 1) + sm(t / 1.9) * TAU + k * Math.sin(t * 0.5) * (g.m.userData.frente ? 0.12 : 0.3), 0);
         g.m.scale.setScalar(g.s * mix(1, 1.05, k));
         g.som.position.set(a1.x, 0.015, a1.z);
         g.som.material.opacity = 0.85 * (1 - k);
         const ab = back((t - 1.55) / 0.6) * (1 - sm((t - fin - 0.1) / 0.5));
-        const { t: tp, luz } = g.m.userData;
-        tp.position.set(-0.62 * ab, 0.66 + 0.16 * ab, -0.1 * ab);
-        tp.rotation.z = 1.05 * ab;
+        const { t: tp, luz, y: ty } = g.m.userData;
+        const fr = g.m.userData.frente;
+        fr ? tp.position.set(-0.06 * ab, ty + 0.24 * ab, 0) : tp.position.set(-0.62 * ab, ty + 0.16 * ab, -0.1 * ab);
+        tp.rotation.z = (fr ? 0.2 : 1.05) * ab;
         luz.material.opacity = 0.85 * cl(ab);
         if (!f.pop && t > 1.65) {
           f.pop = true;
@@ -958,7 +1007,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
         aura.scale.set(ancho * 3.4, ancho * 2.6, 1);
         aura.material.opacity = 0.3 * s;
         if (t > fin + 1.75) {
-          tp.position.set(0, 0.66, 0);
+          tp.position.set(0, ty, 0);
           tp.rotation.z = 0;
           luz.material.opacity = 0;
           tarjeta.visible = false;
@@ -1067,6 +1116,19 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
       fetch(location.href, { cache: "no-store" }).then((x) => x.ok && location.reload()).catch(() => {
       });
     }, 4 * 36e5);
+    setInterval(() => {
+      fetch("version.txt?" + Date.now(), { cache: "no-store" }).then((x) => x.ok ? x.text() : "").then((v) => {
+        v = v.trim();
+        if (/^[0-9]+$/.test(v) && v !== VERSION) {
+          const q2 = new URLSearchParams(location.search);
+          if (q2.get("v") !== v) {
+            q2.set("v", v);
+            location.replace(location.pathname + "?" + q2);
+          }
+        }
+      }).catch(() => {
+      });
+    }, 6e5);
     const vela = () => {
       navigator.wakeLock && !document.hidden && navigator.wakeLock.request("screen").catch(() => {
       });

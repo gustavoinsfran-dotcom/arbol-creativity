@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dejá tu regalo en el árbol</title>
-<script>var VERSION='1222133251';if(window.fetch&&window.URLSearchParams)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var q=new URLSearchParams(location.search);if(/^\d+$/.test(v)&&v!==VERSION&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q)}}).catch(function(){});</script>
+<script>var VERSION='1222135005';if(window.fetch&&window.URLSearchParams)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var q=new URLSearchParams(location.search);if(/^\d+$/.test(v)&&v!==VERSION&&q.get('v')!==v){q.set('v',v);location.replace(location.pathname+'?'+q)}}).catch(function(){});</script>
 <meta name="robots" content="noindex">
 <meta property="og:title" content="El árbol de Creativity">
 <meta property="og:description" content="Dejá un regalo para todo el grupo">
@@ -42,6 +42,7 @@ textarea:focus,.txt:focus{outline:0;border-color:var(--lila)}
 .cajas{display:flex;justify-content:space-between;max-width:340px}
 .cajas span{display:block;width:50px;height:50px;border-radius:14px;background:linear-gradient(90deg,transparent 42%,var(--r) 42%,var(--r) 58%,transparent 58%),linear-gradient(transparent 42%,var(--r) 42%,var(--r) 58%,transparent 58%),var(--c)}
 .cajas input:checked+span{box-shadow:0 0 0 3px #FCFBFE,0 0 0 6px var(--ink)}
+.formas span{background:none;display:grid;place-items:center}.formas svg{width:50px;height:50px}svg .a{fill:var(--c)}svg .b{fill:var(--r)}
 .boton{display:grid;place-items:center;width:100%;min-height:56px;border:0;border-radius:99px;background:var(--lila);color:#fff;font-weight:600;font-size:17px;cursor:pointer;text-decoration:none;text-align:center}
 .boton:hover{background:#4a3ca3}.boton:disabled{background:#8d83c4;cursor:default}
 .boton.dos{background:#fff;color:var(--lila);box-shadow:inset 0 0 0 2px #DDD6EE;margin-top:12px}
@@ -52,9 +53,8 @@ form .boton{margin:auto 0 0}
 .fin{align-items:center;justify-content:center;text-align:center}
 .fin h2{font-size:28px;line-height:1.1;letter-spacing:-.02em;margin:26px 0 8px}
 .fin p{margin:0 0 28px;max-width:21em}
-.regalo{width:112px;height:92px;border-radius:14px;position:relative;margin-top:40px;background:linear-gradient(90deg,transparent 41%,var(--r) 41%,var(--r) 59%,transparent 59%),var(--c);animation:cae .9s cubic-bezier(.3,1.5,.5,1)}
-.regalo::before{content:"";position:absolute;left:-8px;right:-8px;top:-14px;height:30px;border-radius:10px;background:linear-gradient(90deg,transparent 42%,var(--r) 42%,var(--r) 58%,transparent 58%),var(--c);box-shadow:0 3px 0 rgba(0,0,0,.14)}
-.regalo::after{content:"";position:absolute;left:21px;top:-42px;width:70px;height:28px;background:radial-gradient(circle at 17px 28px,var(--r) 17px,transparent 18px),radial-gradient(circle at 53px 28px,var(--r) 17px,transparent 18px)}
+.regalo{width:132px;height:132px;margin-top:10px;animation:cae .9s cubic-bezier(.3,1.5,.5,1)}
+.regalo svg{width:100%;height:100%;display:block}
 @keyframes cae{from{transform:translateY(-240px) rotate(-14deg)}}
 @media(prefers-reduced-motion:reduce){.regalo{animation:none}}
 @media(min-width:820px){
@@ -66,7 +66,7 @@ form .boton{margin:auto 0 0}
 @media(min-width:820px) and (max-height:800px){
  .cab{padding:18px 24px 16px}h1{font-size:25px}
  form{padding:14px 24px 18px}form>*,fieldset{margin-bottom:12px}
- .tipos span{min-height:48px}textarea{height:78px}.boton{min-height:50px}legend,.lab{margin-bottom:5px}.cajas span{width:44px;height:44px}
+ .tipos span{min-height:48px}textarea{height:78px}.boton{min-height:50px}legend,.lab{margin-bottom:5px}.cajas span{width:44px;height:44px}.formas svg{width:44px;height:44px}
 }
 </style>
 </head>
@@ -77,7 +77,8 @@ form .boton{margin:auto 0 0}
   <fieldset><legend>¿Qué querés regalar?</legend><div class="tipos" id="tipos"></div></fieldset>
   <div><label class="lab" for="msg"><span id="preg"></span></label><textarea id="msg" aria-describedby="err"></textarea><p class="err" id="err" role="alert" hidden></p></div>
   <div><label class="lab" for="firma"><span>Tu firma</span><i>si querés</i></label><input class="txt" id="firma" maxlength="28" autocomplete="off" placeholder="Nombre, apodo o sector"></div>
-  <fieldset><legend>Elegí la caja</legend><div class="cajas" id="cajas"></div></fieldset>
+  <fieldset><legend>Elegí la forma de la caja</legend><div class="cajas formas" id="formas"></div></fieldset>
+  <fieldset><legend>Elegí el color</legend><div class="cajas" id="cajas"></div></fieldset>
   <div class="web" aria-hidden="true"><input id="web" tabindex="-1" autocomplete="off"></div>
   <button class="boton" id="enviar">Dejar mi regalo</button>
  </form>
@@ -94,28 +95,33 @@ form .boton{margin:auto 0 0}
 const $=id=>document.getElementById(id);
 const CAJAS=[['Violeta','#A2369B','#F2D825'],['Azul','#3F5DBE','#F69D22'],['Verde','#299B37','#F2D825'],['Naranja','#F69D22','#8E2F88'],['Amarillo','#F2D825','#334C9C']];
 const TIPOS={deseo:['Un deseo','Mi deseo para 2027','Que el año que viene…'],gracias:['Un gracias','Quiero agradecer','Gracias por…'],reco:['Un mensaje','Mi mensaje para todos','Lo que quieras compartir…']};
+const FORMAS=[['Cuadrada','M8 14h48v42H8Z'],['Redonda','M8 18C8 7 56 7 56 18V48C56 59 8 59 8 48Z'],['Corazón','M32.0 23.0L32.1 22.4L32.5 20.9L33.5 18.7L35.2 16.2L37.9 14.0L41.2 12.4L45.0 11.9L48.9 12.6L52.5 14.4L55.4 17.2L57.3 20.7L58.0 24.6L57.3 28.6L55.4 32.5L52.5 36.3L48.9 39.8L45.0 43.2L41.2 46.4L37.9 49.4L35.2 52.2L33.5 54.6L32.5 56.6L32.1 57.8L32.0 58.2L31.9 57.8L31.5 56.6L30.5 54.6L28.7 52.2L26.1 49.4L22.8 46.4L19.0 43.2L15.1 39.8L11.5 36.3L8.6 32.5L6.7 28.6L6.0 24.6L6.7 20.7L8.6 17.2L11.5 14.4L15.1 12.6L19.0 11.9L22.8 12.4L26.1 14.0L28.7 16.2L30.5 18.7L31.5 20.9L31.9 22.4Z'],['Estrella','M32.0 7.0L40.5 23.3L58.6 26.3L45.8 39.5L48.5 57.7L32.0 49.5L15.5 57.7L18.2 39.5L5.4 26.3L23.5 23.3Z'],['Pétalo','M4 50A28 32 0 0 1 60 50Z']];
+/* El moño y las cintas van recortados con la silueta de cada caja */
+const dibujo=(f,k)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><clipPath id="k${k}${f}"><path d="${FORMAS[f][1]}"/></clipPath><g clip-path="url(#k${k}${f})"><path class="a" d="M0 0h64v64H0z"/><path class="b" d="M27 0h10v64H27zM0 30h64v8H0z"/></g></svg>`;
 const otroId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
-let tipo='deseo',caja=Math.floor(Math.random()*5),id=otroId();
+let tipo='deseo',caja=Math.floor(Math.random()*5),forma=Math.floor(Math.random()*5),id=otroId();
 $('tipos').innerHTML=Object.keys(TIPOS).map(k=>`<label><input type="radio" name="tipo" id="t-${k}" value="${k}"><span>${TIPOS[k][0]}</span></label>`).join('');
 $('cajas').innerHTML=CAJAS.map((v,i)=>`<label><input type="radio" name="caja" id="c-${i}" value="${i}" aria-label="${v[0]}"><span style="--c:${v[1]};--r:${v[2]}"></span></label>`).join('');
-const pinta=()=>{$('t-'+tipo).checked=true;$('c-'+caja).checked=true;$('preg').textContent=TIPOS[tipo][1];$('msg').placeholder=TIPOS[tipo][2]};
+$('formas').innerHTML=FORMAS.map((v,i)=>`<label><input type="radio" name="forma" id="f-${i}" value="${i}" aria-label="${v[0]}"><span>${dibujo(i,'o')}</span></label>`).join('');
+const colores=e=>{e.style.setProperty('--c',CAJAS[caja][1]);e.style.setProperty('--r',CAJAS[caja][2])};
+const pinta=()=>{$('f-'+forma).checked=true;colores($('formas'));$('t-'+tipo).checked=true;$('c-'+caja).checked=true;$('preg').textContent=TIPOS[tipo][1];$('msg').placeholder=TIPOS[tipo][2]};
 const error=t=>{$('err').textContent=t;$('err').hidden=!t};
-$('f').addEventListener('input',e=>{if(e.target.name==='tipo')tipo=e.target.value;if(e.target.name==='caja')caja=+e.target.value;error('');pinta()});
+$('f').addEventListener('input',e=>{if(e.target.name==='tipo')tipo=e.target.value;if(e.target.name==='forma')forma=+e.target.value;if(e.target.name==='caja')caja=+e.target.value;error('');pinta()});
 const libre=()=>{$('enviar').disabled=false;$('enviar').textContent='Dejar mi regalo'};
 $('f').addEventListener('submit',e=>{e.preventDefault();
  const msg=$('msg').value.trim().replace(/\s+/g,' ');
  if(!msg){error('Escribí una frase para poder dejarlo.');$('msg').focus();return}
  $('enviar').disabled=true;$('enviar').textContent='Dejando tu regalo…';
- fetch(ARBOL.datos,{method:'POST',body:JSON.stringify({id,tipo,msg,firma:$('firma').value,caja,web:$('web').value})}).then(r=>r.json()).then(j=>{
+ fetch(ARBOL.datos,{method:'POST',body:JSON.stringify({id,tipo,msg,firma:$('firma').value,caja,forma,web:$('web').value})}).then(r=>r.json()).then(j=>{
   if(j.largo){libre();error('El mensaje es demasiado largo para la pantalla. Acortalo un poco y probá de nuevo.');return}
   if(!j.ok)throw 0;
-  $('regalo').style.setProperty('--c',CAJAS[caja][1]);$('regalo').style.setProperty('--r',CAJAS[caja][2]);
+  colores($('regalo'));$('regalo').innerHTML=dibujo(forma,'g');
   const rev=j.estado==='A revisar';
   $('finT').textContent=rev?'¡Gracias por tu regalo!':'¡Tu regalo ya está en camino!';
   $('finP').textContent=rev?'Lo revisamos y después aparece en el árbol.':'En unos segundos cae en el árbol y se abre en la pantalla del comedor.';
   $('f').hidden=true;$('fin').hidden=false;$('finT').focus();libre();$('msg').value='';id=otroId();scrollTo(0,0)
  }).catch(()=>{libre();error('No se pudo dejar el regalo. Fijate la conexión y probá de nuevo, tu mensaje sigue acá.')})});
-$('otro').onclick=()=>{$('fin').hidden=true;$('f').hidden=false;caja=(caja+1)%5;pinta();$('msg').focus()};
+$('otro').onclick=()=>{$('fin').hidden=true;$('f').hidden=false;caja=(caja+1)%5;forma=(forma+1)%5;pinta();$('msg').focus()};
 pinta();
 }
 </script>
