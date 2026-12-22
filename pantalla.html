@@ -204,6 +204,75 @@ button {
 .demo .prin:hover {
   background: #ECE8F5;
 }
+.acciones {
+  display: none;
+}
+.ver .invita,
+.ver .demo {
+  display: none;
+}
+.ver .acciones {
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 32px;
+  bottom: 32px;
+  width: 230px;
+}
+.acciones a,
+.acciones button {
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 99px;
+  font:
+    600 17px Poppins,
+    Arial,
+    sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.acciones a {
+  background: #F2D825;
+  color: #2B2340;
+  border: 0;
+}
+.acciones button {
+  background: #2B2340d0;
+  color: #fff;
+  border: 1px solid #ffffff70;
+  margin-top: 10px;
+}
+.acciones [hidden] {
+  display: none;
+}
+@media (max-aspect-ratio:1/1) {
+  .ver .acciones {
+    flex-direction: row;
+    left: 16px;
+    right: 16px;
+    bottom: 20px;
+    width: auto;
+  }
+  .acciones a,
+  .acciones button {
+    flex: 1;
+    margin: 0;
+    padding: 0 8px;
+    font-size: 16px;
+  }
+  .acciones button {
+    margin-left: 10px;
+  }
+  .ver .marca {
+    top: 20px;
+  }
+  .ver .vacio {
+    top: 96px;
+  }
+}
 #nogl {
   position: fixed;
   top: 0;
@@ -302,6 +371,7 @@ button {
 
 <div class="vacio" id="vacio"><b>El árbol está esperando su primer regalo</b><span>Puede ser el tuyo</span></div>
 
+<nav class="acciones"><a href="./">Dejar mi regalo</a><button id="otro" hidden>Ver otro regalo</button></nav>
 <div class="invita"><div class="qr" id="qr"></div><div><b>Dejá tu regalo</b><span>Un deseo, un gracias o un mensaje para todos</span></div></div>
 
 <div class="demo"><button id="full">Pantalla completa</button></div>
@@ -716,6 +786,7 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
       const n2 = todos.length;
       $("vacio").classList.toggle("off", n2 > 0);
       $("cuenta").textContent = n2 ? n2 === 1 ? "1 regalo" : n2 + " regalos" : "Todavía sin regalos";
+      $("otro").hidden = n2 < 2;
     };
     const ponerMalla = (g) => {
       g.m = hacer(g.d.caja);
@@ -1001,6 +1072,12 @@ if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.protot
     };
     vela();
     document.addEventListener("visibilitychange", vela);
+    if (/[?&]ver\b/.test(location.search)) {
+      document.body.classList.add("ver");
+      $("otro").onclick = () => {
+        if (foc && foc.t > 3) foc.t = Math.max(foc.t, 3 + foc.leer);
+      };
+    }
     const listo = () => {
       consulta();
       if (window.__manual) {
